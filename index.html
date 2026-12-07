@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI創業知識庫｜麥肯錫結構化書籍簡報與實戰決策系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">AI</div>
+        <div class="brand-text">
+          <h1>AI創業知識庫</h1>
+          <span>INTERNAL TEAM KNOWLEDGE HUB · MCKINSEY FRAMEWORK</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-btn hide-sm" href="#books">書籍簡報館</a>
+        <a class="nav-btn hide-sm" href="#compass">實戰羅盤速查</a>
+        <button class="nav-btn outline" id="btnOpenTeam" type="button">
+          <span class="sync-dot" id="headerSyncDot"></span>
+          <span id="headerUserLabel">團隊筆記 / 登入</span>
+        </button>
+        <a class="nav-btn primary" href="presenter.html?book=wave-maker">開始 15 分鐘簡報 →</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero + Global Instant Search -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">✦ 團隊內部專屬｜麥肯錫金字塔架構 ✕ 可擴充多書體系</div>
+        <h2>把 AI 創業實戰知識，<br />轉化為團隊共用的決策系統</h2>
+        <p>
+          以「每本書籍為一個獨立單位」，將高密度商業與 AI 創業著作萃取為 <strong>15 分鐘麥肯錫結構化簡報</strong>、<strong>原創重繪 SVG 圖解</strong>與<strong>可即時檢索的決策工具卡片</strong>，支援跨書關鍵字搜尋與 Supabase 雲端團隊筆記同步。
+        </p>
+
+        <!-- Global Search Input -->
+        <div class="search-box-wrap">
+          <div class="search-input-row">
+            <span style="color:#64748B;font-size:16px;">🔍</span>
+            <input
+              id="globalSearchInput"
+              type="text"
+              placeholder="輸入關鍵字搜尋全庫：如 Cursor、DeepSeek、W9、T14、三錨定價、護城河、試點幻覺…"
+              autocomplete="off"
+            />
+            <span class="search-kbd">/ 或 Ctrl+K</span>
+            <button class="search-clear-btn" id="btnClearSearch" type="button">清除</button>
+          </div>
+          <div class="search-hot-tags">
+            <span>熱門檢索：</span>
+            <button class="hot-tag" data-q="Cursor" type="button">Cursor</button>
+            <button class="hot-tag" data-q="DeepSeek" type="button">DeepSeek</button>
+            <button class="hot-tag" data-q="Humane" type="button">Humane</button>
+            <button class="hot-tag" data-q="Agent" type="button">Agent 安檢</button>
+            <button class="hot-tag" data-q="三錨定價" type="button">三錨定價</button>
+            <button class="hot-tag" data-q="護城河" type="button">護城河</button>
+            <button class="hot-tag" data-q="規模化" type="button">規模化五關</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-kpis">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiBooks">1</div>
+          <div class="kpi-label">已上架書籍簡報（預留無限擴充）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiSlides">18</div>
+          <div class="kpi-label">麥肯錫 15 分鐘結構化投影片</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiSvgs">10</div>
+          <div class="kpi-label">原創與重繪書籍圖解 SVG</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiCards">70</div>
+          <div class="kpi-label">可檢索案例・工具・陷阱卡片</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Search Results Panel -->
+  <section class="search-results-section" id="searchResultsSection">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:14px;">
+        <div>
+          <div class="section-kicker">INSTANT KNOWLEDGE RETRIEVAL</div>
+          <h3 class="section-title" id="searchResultHeading">搜尋結果</h3>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btnCloseSearch" type="button">收合搜尋結果</button>
+      </div>
+      <div class="filter-chips" id="searchFilterChips">
+        <button class="chip active" data-type="all" type="button">全部結果</button>
+        <button class="chip" data-type="slide" type="button">簡報投影片</button>
+        <button class="chip" data-type="case" type="button">AI 企業案例</button>
+        <button class="chip" data-type="tool" type="button">決策工具 (W1–W23)</button>
+        <button class="chip" data-type="trap" type="button">創業陷阱 (T1–T27)</button>
+      </div>
+      <div class="search-result-list" id="searchResultList"></div>
+    </div>
+  </section>
+
+  <!-- Section 1: Book Library (Extensible Multi-Book Framework) -->
+  <section class="section" id="books">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">EXTENSIBLE BOOK DECK LIBRARY</div>
+          <h2 class="section-title">書籍簡報館（每本書為一獨立單位）</h2>
+          <p class="section-sub">點擊任一已上架書籍，即可進入 15 分鐘麥肯錫簡報播放器（含逐頁三段式講稿、重繪 SVG 與雲端團隊筆記）。</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btnOpenExtend" type="button">＋ 查看擴充新書架構說明</button>
+      </div>
+      <div class="book-grid" id="bookGrid"></div>
+    </div>
+  </section>
+
+  <!-- Section 2: Interactive Compass Explorer -->
+  <section class="section" id="compass" style="background:#FFFFFF;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">INTERACTIVE DECISION COMPASS · BOOK 01</div>
+          <h2 class="section-title">《造浪者》實戰羅盤速查庫</h2>
+          <p class="section-sub">隨時針對當前專案階段查閱 23 個決策工具、27 個創業陷阱與 20 章 31 家 AI 企業實戰案例，點擊即可直達對應簡報頁。</p>
+        </div>
+      </div>
+
+      <div class="tabs" id="compassTabs">
+        <button class="tab-btn active" data-tab="tools" type="button">決策工具卡（23）</button>
+        <button class="tab-btn" data-tab="traps" type="button">陷阱警訊卡（27）</button>
+        <button class="tab-btn" data-tab="cases" type="button">AI 企業案例矩陣（20章 / 31家）</button>
+      </div>
+
+      <div class="filter-chips" id="compassSubFilters"></div>
+      <div class="explorer-grid" id="compassGrid"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;">
+      <div>
+        <strong style="color:#FFFFFF;">AI創業知識庫</strong> · 麥肯錫顧問結構化導讀 ✕ 原創重繪 SVG ✕ 全域關鍵字檢索 ✕ Supabase RLS
+      </div>
+      <div>部署於 GitHub Pages · 僅供內部團隊學習與決策復盤使用</div>
+    </div>
+  </footer>
+
+  <!-- Modal: Team Auth + Notes + Bookmarks (Supabase) -->
+  <div class="modal-backdrop" id="teamModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>團隊協作中心（Supabase 雲端同步 ✕ RLS 安全治理）</h3>
+        <button class="modal-close" data-close-modal="teamModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="authSection" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:16px;margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="color:#0B1F3A;font-size:14px;">Supabase 團隊帳號狀態</strong>
+            <span id="authStatusBadge" class="stage-badge">未登入（本機草稿模式）</span>
+          </div>
+          <div id="authLoggedOutForm">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <input class="form-control" id="authEmail" type="email" placeholder="團隊信箱 Email" />
+              <input class="form-control" id="authPassword" type="password" placeholder="密碼" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button class="btn btn-navy btn-sm" id="btnSignIn" type="button">登入同步雲端</button>
+              <button class="btn btn-outline btn-sm" id="btnSignUp" type="button">註冊新帳號</button>
+              <span id="authMsg" style="font-size:12px;color:#64748B;"></span>
+            </div>
+            <p style="font-size:11.5px;color:#64748B;margin:10px 0 0;">
+              提示：未登入仍可完整瀏覽與搜尋全站，筆記與書籤將暫存於本機；登入後即透過 Supabase RLS 同步至團隊雲端資料庫。
+            </p>
+          </div>
+          <div id="authLoggedInBar" style="display:none;justify-content:space-between;align-items:center;gap:10px;">
+            <span id="authUserEmail" style="font-size:13px;font-weight:700;color:#059669;"></span>
+            <button class="btn btn-outline btn-sm" id="btnSignOut" type="button">登出</button>
+          </div>
+        </div>
+
+        <!-- Add Note Form -->
+        <div style="margin-bottom:18px;">
+          <h4 style="margin:0 0 10px;color:#0B1F3A;font-size:15px;">新增團隊決策筆記 / 讀後行動</h4>
+          <div style="display:grid;grid-template-columns:1fr 120px;gap:10px;margin-bottom:8px;">
+            <input class="form-control" id="noteAuthor" type="text" placeholder="撰寫者姓名（例如：David）" />
+            <input class="form-control" id="noteSlideNum" type="number" min="0" max="18" value="0" placeholder="頁碼(0=全書)" title="對應簡報頁碼（0 代表全書筆記）" />
+          </div>
+          <textarea class="form-control" id="noteContent" rows="3" placeholder="記錄團隊針對專案的 W1/W4 自評結論、避坑提醒或本週驗證行動…"></textarea>
+          <div style="margin-top:8px;display:flex;justify-content:flex-end;">
+            <button class="btn btn-amber btn-sm" id="btnSaveNote" type="button">儲存團隊筆記</button>
+          </div>
+        </div>
+
+        <!-- Notes List -->
+        <div>
+          <h4 style="margin:0 0 10px;color:#0B1F3A;font-size:15px;">近期團隊筆記</h4>
+          <div id="teamNotesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Bookmarks List -->
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid #E2E8F0;">
+          <h4 style="margin:0 0 10px;color:#0B1F3A;font-size:15px;">收藏的簡報投影片書籤</h4>
+          <div id="teamBookmarksList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Extensible Architecture Guide -->
+  <div class="modal-backdrop" id="extendModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>可擴充架構說明：如何新增下一本書籍簡報</h3>
+        <button class="modal-close" data-close-modal="extendModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:13.5px;color:#334155;">
+        <p style="margin-top:0;">本知識庫採用<strong>資料驅動（Registry-Driven）</strong>架構，新增一本書僅需 3 個步驟，無需改動首頁或播放器程式碼：</p>
+        <ol style="padding-left:20px;line-height:1.8;">
+          <li><strong>建立書籍資料夾</strong>：於 <code>decks/&lt;book-id&gt;/</code> 建立 <code>svgs.js</code>（重繪 SVG 圖解）與 <code>deck.js</code>（15 分鐘麥肯錫簡報投影片、講稿與卡片）。</li>
+          <li><strong>登錄至目錄檔</strong>：在 <code>data/catalog.js</code> 新增一筆書籍物件（設定 <code>status: 'published'</code> 與對應路徑）。</li>
+          <li><strong>載入搜尋與推送</strong>：在 <code>index.html</code> 引入新書的 <code>deck.js</code>，執行 <code>git push</code> 即自動更新 GitHub Pages，並即時納入跨書關鍵字檢索與 Supabase 筆記！</li>
+        </ol>
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:12px;margin-top:12px;color:#1E3A8A;">
+          <strong>已預留下一本書槽位：</strong> <code>BOOK 02 《用AI玩轉一人公司》（張然冉 著）</code>，隨時可依相同麥肯錫 15 分鐘規格上架。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="data/supabase-config.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="decks/wave-maker/svgs.js"></script>
+  <script src="decks/wave-maker/deck.js"></script>
+  <script>
+    (function () {
+      const catalog = window.AI_STARTUP_CATALOG || [];
+      const decks = window.AI_STARTUP_DECKS || {};
+
+      // 1. Build unified cross-book search index
+      const searchIndex = [];
+      Object.values(decks).forEach((deck) => {
+        (deck.slides || []).forEach((s) => {
+          const cardText = (s.cards || []).map((c) => `${c.tag} ${c.title} ${c.body} ${c.metric || ''}`).join(' ');
+          const bulletText = (s.bullets || []).map((b) => `${b.label} ${b.text}`).join(' ');
+          const noteText = s.notes ? `${s.notes.conclusion} ${s.notes.details}` : '';
+          searchIndex.push({
+            type: 'slide',
+            typeLabel: `簡報 P.${s.num}`,
+            bookId: deck.id,
+            bookTitle: deck.title,
+            title: s.actionTitle,
+            snippet: s.subtitle + ' ' + bulletText + ' ' + cardText,
+            haystack: `${deck.title} ${s.part} ${s.actionTitle} ${s.subtitle} ${bulletText} ${cardText} ${noteText}`.toLowerCase(),
+            href: `presenter.html?book=${encodeURIComponent(deck.id)}#slide-${s.num}`
+          });
+        });
+        (deck.cases || []).forEach((c) => {
+          searchIndex.push({
+            type: 'case',
+            typeLabel: `案例 ${c.ch}`,
+            bookId: deck.id,
+            bookTitle: deck.title,
+            title: `${c.company}｜${c.track}`,
+            snippet: `${c.highlight}（工具：${c.tools.join('/')}｜陷阱：${c.traps.join('/')}）`,
+            haystack: `${c.ch} ${c.part} ${c.company} ${c.track} ${c.highlight} ${c.tools.join(' ')} ${c.traps.join(' ')}`.toLowerCase(),
+            href: `presenter.html?book=${encodeURIComponent(deck.id)}#slide-${c.slideRef}`
+          });
+        });
+        (deck.tools || []).forEach((t) => {
+          searchIndex.push({
+            type: 'tool',
+            typeLabel: `工具 ${t.code} · ${t.stage}`,
+            bookId: deck.id,
+            bookTitle: deck.title,
+            title: `${t.code} ${t.name}`,
+            snippet: `${t.desc}【指標】${t.keyMetric}`,
+            haystack: `${t.code} ${t.name} ${t.stage} ${t.desc} ${t.keyMetric}`.toLowerCase(),
+            href: `presenter.html?book=${encodeURIComponent(deck.id)}#slide-${t.slideRef}`
+          });
+        });
+        (deck.traps || []).forEach((tr) => {
+          searchIndex.push({
+            type: 'trap',
+            typeLabel: `陷阱 ${tr.code} · ${tr.severity}`,
+            bookId: deck.id,
+            bookTitle: deck.title,
+            title: `${tr.code} ${tr.name}`,
+            snippet: `${tr.desc}【紅旗】${tr.signal}`,
+            haystack: `${tr.code} ${tr.name} ${tr.zone} ${tr.severity} ${tr.desc} ${tr.signal}`.toLowerCase(),
+            href: `presenter.html?book=${encodeURIComponent(deck.id)}#slide-${tr.slideRef}`
+          });
+        });
+      });
+
+      // Update Hero KPIs dynamically
+      const publishedBooks = catalog.filter((b) => b.status === 'published');
+      document.getElementById('kpiBooks').textContent = publishedBooks.length;
+      document.getElementById('kpiSlides').textContent = publishedBooks.reduce((a, b) => a + b.slideCount, 0);
+      document.getElementById('kpiSvgs').textContent = publishedBooks.reduce((a, b) => a + b.svgCount, 0);
+      document.getElementById('kpiCards').textContent = searchIndex.filter((x) => x.type !== 'slide').length;
+
+      // 2. Render Book Shelf
+      const bookGrid = document.getElementById('bookGrid');
+      bookGrid.innerHTML = catalog
+        .map((book) => {
+          const isPub = book.status === 'published';
+          return `
+            <article class="book-card ${isPub ? '' : 'coming-soon'}">
+              <div class="book-card-banner">
+                <span class="book-unit-tag">${book.unitCode} · ${isPub ? '已上架 15 分鐘簡報' : '預留擴充槽位'}</span>
+                <h3>${book.title}</h3>
+                <div class="book-author">${book.author}</div>
+              </div>
+              <div class="book-card-body">
+                <p class="book-thesis">${book.thesis}</p>
+                ${
+                  isPub
+                    ? `<div class="book-metrics">
+                        <div class="book-metric"><strong>${book.slideCount} 頁</strong><span>${book.durationMinutes} 分鐘簡報</span></div>
+                        <div class="book-metric"><strong>${book.svgCount} 張</strong><span>原創/重繪 SVG</span></div>
+                        <div class="book-metric"><strong>${book.caseCount} 家</strong><span>實戰案例拆解</span></div>
+                      </div>`
+                    : `<div class="book-metrics">
+                        <div class="book-metric"><strong>${book.category}</strong><span>主題定位</span></div>
+                        <div class="book-metric"><strong>15 分鐘</strong><span>麥肯錫標準</span></div>
+                        <div class="book-metric"><strong>待上架</strong><span>隨時可擴充</span></div>
+                      </div>`
+                }
+                <div class="book-tags">${book.tags.map((t) => `<span class="tag-pill">${t}</span>`).join('')}</div>
+                <div class="book-actions">
+                  ${
+                    isPub
+                      ? `<a class="btn btn-navy" style="flex:1;" href="${book.presenterUrl}">進入 15 分鐘簡報 →</a>
+                         <a class="btn btn-outline" href="#compass">查羅盤卡片</a>`
+                      : `<button class="btn btn-outline" style="flex:1;" type="button" onclick="document.getElementById('extendModal').classList.add('open')">查看上架擴充流程</button>`
+                  }
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('') +
+        `<article class="book-card add-slot">
+          <div style="font-size:32px;margin-bottom:8px;">＋</div>
+          <h3 style="margin:0 0 8px;color:#0B1F3A;font-size:18px;">預留擴充槽位（BOOK 03+）</h3>
+          <p style="margin:0 0 16px;font-size:13px;color:#64748B;">每新增一本書籍或研究報告，只需在 <code>data/catalog.js</code> 登錄，即可自動串接首頁、全域搜尋與簡報播放器。</p>
+          <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('extendModal').classList.add('open')">檢視擴充規範</button>
+        </article>`;
+
+      // 3. Global Search Engine
+      const searchInput = document.getElementById('globalSearchInput');
+      const resultsSection = document.getElementById('searchResultsSection');
+      const resultList = document.getElementById('searchResultList');
+      const resultHeading = document.getElementById('searchResultHeading');
+      const btnClearSearch = document.getElementById('btnClearSearch');
+      let activeSearchType = 'all';
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+      function highlight(text, q) {
+        const safe = escapeHtml(text);
+        if (!q) return safe;
+        const terms = q.trim().split(/\s+/).filter(Boolean);
+        let out = safe;
+        terms.forEach((term) => {
+          const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+          out = out.replace(re, '<mark>$1</mark>');
+        });
+        return out;
+      }
+
+      function runSearch() {
+        const q = searchInput.value.trim();
+        btnClearSearch.classList.toggle('show', q.length > 0);
+        if (!q) {
+          resultsSection.classList.remove('active');
+          return;
+        }
+        const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+        let matches = searchIndex.filter((item) => terms.every((t) => item.haystack.includes(t)));
+        const counts = {
+          all: matches.length,
+          slide: matches.filter((m) => m.type === 'slide').length,
+          case: matches.filter((m) => m.type === 'case').length,
+          tool: matches.filter((m) => m.type === 'tool').length,
+          trap: matches.filter((m) => m.type === 'trap').length
+        };
+        document.querySelectorAll('#searchFilterChips .chip').forEach((btn) => {
+          const t = btn.dataset.type;
+          const labels = { all: '全部', slide: '簡報投影片', case: '企業案例', tool: '決策工具', trap: '創業陷阱' };
+          btn.textContent = `${labels[t]} (${counts[t]})`;
+        });
+        if (activeSearchType !== 'all') {
+          matches = matches.filter((m) => m.type === activeSearchType);
+        }
+        resultHeading.textContent = `「${q}」共找到 ${matches.length} 筆精準匹配`;
+        resultsSection.classList.add('active');
+        if (matches.length === 0) {
+          resultList.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:#64748B;">查無符合「${escapeHtml(q)}」的內容，建議改試較短關鍵字（如：護城河、毛利、W4、T14、DeepSeek）。</div>`;
+          return;
+        }
+        resultList.innerHTML = matches
+          .slice(0, 30)
+          .map(
+            (m) => `
+          <a class="result-card type-${m.type}" href="${m.href}">
+            <div class="result-meta">
+              <span>${escapeHtml(m.typeLabel)}</span>
+              <span>${escapeHtml(m.bookTitle)}</span>
+            </div>
+            <div class="result-title">${highlight(m.title, q)}</div>
+            <div class="result-snippet">${highlight(m.snippet.slice(0, 140), q)}${m.snippet.length > 140 ? '…' : ''}</div>
+          </a>
+        `
+          )
+          .join('');
+      }
+
+      searchInput.addEventListener('input', runSearch);
+      btnClearSearch.addEventListener('click', () => {
+        searchInput.value = '';
+        runSearch();
+        searchInput.focus();
+      });
+      document.getElementById('btnCloseSearch').addEventListener('click', () => {
+        resultsSection.classList.remove('active');
+      });
+      document.querySelectorAll('#searchFilterChips .chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('#searchFilterChips .chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          activeSearchType = chip.dataset.type;
+          runSearch();
+        });
+      });
+      document.querySelectorAll('.hot-tag').forEach((tag) => {
+        tag.addEventListener('click', () => {
+          searchInput.value = tag.dataset.q;
+          activeSearchType = 'all';
+          document.querySelectorAll('#searchFilterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.type === 'all'));
+          runSearch();
+          resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+      window.addEventListener('keydown', (e) => {
+        if ((e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+      });
+
+      // 4. Interactive Compass Explorer
+      const wm = decks['wave-maker'];
+      let currentTab = 'tools';
+      let currentSubFilter = '全部';
+      const compassSubFilters = document.getElementById('compassSubFilters');
+      const compassGrid = document.getElementById('compassGrid');
+
+      function renderCompass() {
+        let filters = ['全部'];
+        let items = [];
+        if (currentTab === 'tools') {
+          filters = ['全部', '判斷', '驗證', '增長', '防禦', '決斷'];
+          items = wm.tools.filter((t) => currentSubFilter === '全部' || t.stage.includes(currentSubFilter));
+          compassGrid.innerHTML = items
+            .map(
+              (t) => `
+            <div class="item-card">
+              <div class="item-card-top">
+                <span class="code-badge tool">${t.code}</span>
+                <span class="stage-badge">${t.stage}階段</span>
+              </div>
+              <h4>${t.name}</h4>
+              <p>${t.desc}</p>
+              <div class="item-card-foot">
+                <span style="color:#065F46;font-weight:600;">${t.keyMetric}</span>
+                <a style="color:#1D4ED8;font-weight:700;white-space:nowrap;" href="presenter.html?book=wave-maker#slide-${t.slideRef}">簡報 P.${t.slideRef} →</a>
+              </div>
+            </div>`
+            )
+            .join('');
+        } else if (currentTab === 'traps') {
+          filters = ['全部', '方向陷阱', '增長商業化', '存續陷阱', '致命'];
+          items = wm.traps.filter(
+            (tr) => currentSubFilter === '全部' || tr.zone.includes(currentSubFilter) || tr.severity === currentSubFilter
+          );
+          compassGrid.innerHTML = items
+            .map(
+              (tr) => `
+            <div class="item-card">
+              <div class="item-card-top">
+                <span class="code-badge trap">${tr.code}</span>
+                <span class="stage-badge" style="${tr.severity === '致命' ? 'background:#FEE2E2;color:#991B1B;' : ''}">嚴重度：${tr.severity}</span>
+              </div>
+              <h4>${tr.name}</h4>
+              <p>${tr.desc}</p>
+              <div class="item-card-foot">
+                <span style="color:#B91C1C;font-weight:600;">紅旗：${tr.signal}</span>
+                <a style="color:#1D4ED8;font-weight:700;white-space:nowrap;" href="presenter.html?book=wave-maker#slide-${tr.slideRef}">P.${tr.slideRef} →</a>
+              </div>
+            </div>`
+            )
+            .join('');
+        } else {
+          filters = ['全部', '第一部分', '第二部分', '第三部分', '第四部分', '第五部分'];
+          items = wm.cases.filter((c) => currentSubFilter === '全部' || c.part.includes(currentSubFilter));
+          compassGrid.innerHTML = items
+            .map(
+              (c) => `
+            <div class="item-card">
+              <div class="item-card-top">
+                <span class="code-badge case">${c.ch}</span>
+                <span class="stage-badge">${c.track}</span>
+              </div>
+              <h4>${c.company}</h4>
+              <p>${c.highlight}</p>
+              <div class="item-card-foot">
+                <span>工具 ${c.tools.join('/')} · 陷阱 ${c.traps.join('/')}</span>
+                <a style="color:#1D4ED8;font-weight:700;white-space:nowrap;" href="presenter.html?book=wave-maker#slide-${c.slideRef}">P.${c.slideRef} →</a>
+              </div>
+            </div>`
+            )
+            .join('');
+        }
+        compassSubFilters.innerHTML = filters
+          .map((f) => `<button class="chip ${f === currentSubFilter ? 'active' : ''}" data-sub="${f}" type="button">${f}</button>`)
+          .join('');
+        compassSubFilters.querySelectorAll('.chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentSubFilter = btn.dataset.sub;
+            renderCompass();
+          });
+        });
+      }
+
+      document.querySelectorAll('#compassTabs .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#compassTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentTab = btn.dataset.tab;
+          currentSubFilter = '全部';
+          renderCompass();
+        });
+      });
+      renderCompass();
+
+      // 5. Modals & Supabase Team Notes/Bookmarks
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+      }
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', closeAllModals);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach((m) => {
+        m.addEventListener('click', (e) => {
+          if (e.target === m) closeAllModals();
+        });
+      });
+      document.getElementById('btnOpenExtend').addEventListener('click', () => {
+        document.getElementById('extendModal').classList.add('open');
+      });
+      document.getElementById('btnOpenTeam').addEventListener('click', () => {
+        document.getElementById('teamModal').classList.add('open');
+        refreshCloudState();
+      });
+
+      async function refreshCloudState() {
+        const user = await window.KBCloud.getUser();
+        const dot = document.getElementById('headerSyncDot');
+        const label = document.getElementById('headerUserLabel');
+        const badge = document.getElementById('authStatusBadge');
+        const loggedOutForm = document.getElementById('authLoggedOutForm');
+        const loggedInBar = document.getElementById('authLoggedInBar');
+        const userEmailEl = document.getElementById('authUserEmail');
+
+        if (user) {
+          dot.classList.add('online');
+          label.textContent = user.email.split('@')[0] + ' (雲端)';
+          badge.textContent = '已連線 Supabase 雲端';
+          badge.style.background = '#ECFDF5';
+          badge.style.color = '#065F46';
+          loggedOutForm.style.display = 'none';
+          loggedInBar.style.display = 'flex';
+          userEmailEl.textContent = `已登入：${user.email}`;
+        } else {
+          dot.classList.remove('online');
+          label.textContent = '團隊筆記 / 登入';
+          badge.textContent = '未登入（本機草稿模式）';
+          badge.style.background = '#F1F5F9';
+          badge.style.color = '#475569';
+          loggedOutForm.style.display = 'block';
+          loggedInBar.style.display = 'none';
+        }
+
+        const notesRes = await window.KBCloud.listNotes('wave-maker');
+        const notesList = document.getElementById('teamNotesList');
+        if (!notesRes.items.length) {
+          notesList.innerHTML = `<div style="font-size:13px;color:#64748B;padding:10px;background:#F8FAFC;border-radius:8px;">尚無團隊筆記。可先在上方記錄本週 W1/W4 體檢結論。</div>`;
+        } else {
+          notesList.innerHTML = notesRes.items
+            .map(
+              (n) => `
+            <div style="border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;background:#FFFFFF;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#64748B;margin-bottom:4px;">
+                <strong>${escapeHtml(n.author_name || '團隊成員')} · ${n.slide_number ? `簡報 P.${n.slide_number}` : '全書筆記'}</strong>
+                <button type="button" data-del-note="${n.id}" style="background:none;border:none;color:#DC2626;font-size:11px;">刪除</button>
+              </div>
+              <div style="font-size:13px;color:#1E293B;white-space:pre-wrap;">${escapeHtml(n.content)}</div>
+            </div>`
+            )
+            .join('');
+          notesList.querySelectorAll('[data-del-note]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              await window.KBCloud.deleteNote(btn.dataset.delNote);
+              refreshCloudState();
+            });
+          });
+        }
+
+        const bmRes = await window.KBCloud.listBookmarks('wave-maker');
+        const bmList = document.getElementById('teamBookmarksList');
+        if (!bmRes.items.length) {
+          bmList.innerHTML = `<div style="font-size:13px;color:#64748B;padding:10px;background:#F8FAFC;border-radius:8px;">尚無書籤。在簡報播放頁點擊「☆ 收藏本頁」即可加入。</div>`;
+        } else {
+          bmList.innerHTML = bmRes.items
+            .map(
+              (b) => `
+            <a href="presenter.html?book=${encodeURIComponent(b.book_id)}#slide-${b.slide_number}" style="display:flex;justify-content:space-between;align-items:center;border:1px solid #E2E8F0;border-radius:8px;padding:9px 12px;background:#FFFBEB;">
+              <span style="font-size:13px;font-weight:700;color:#0B1F3A;">★ P.${b.slide_number} · ${escapeHtml(b.title || '')}</span>
+              <span style="font-size:12px;color:#1D4ED8;font-weight:700;">前往 →</span>
+            </a>`
+            )
+            .join('');
+        }
+      }
+
+      document.getElementById('btnSignIn').addEventListener('click', async () => {
+        const msg = document.getElementById('authMsg');
+        try {
+          msg.textContent = '登入中…';
+          await window.KBCloud.signIn(document.getElementById('authEmail').value.trim(), document.getElementById('authPassword').value);
+          msg.textContent = '';
+          refreshCloudState();
+        } catch (err) {
+          msg.textContent = '登入失敗：' + err.message;
+        }
+      });
+      document.getElementById('btnSignUp').addEventListener('click', async () => {
+        const msg = document.getElementById('authMsg');
+        try {
+          msg.textContent = '註冊中…';
+          await window.KBCloud.signUp(document.getElementById('authEmail').value.trim(), document.getElementById('authPassword').value);
+          msg.textContent = '註冊成功！請檢查信箱驗證或直接登入。';
+        } catch (err) {
+          msg.textContent = '註冊失敗：' + err.message;
+        }
+      });
+      document.getElementById('btnSignOut').addEventListener('click', async () => {
+        await window.KBCloud.signOut();
+        refreshCloudState();
+      });
+      document.getElementById('btnSaveNote').addEventListener('click', async () => {
+        const contentEl = document.getElementById('noteContent');
+        if (!contentEl.value.trim()) return;
+        await window.KBCloud.addNote({
+          bookId: 'wave-maker',
+          slideNumber: parseInt(document.getElementById('noteSlideNum').value || '0', 10),
+          authorName: document.getElementById('noteAuthor').value.trim() || '團隊成員',
+          content: contentEl.value.trim()
+        });
+        contentEl.value = '';
+        refreshCloudState();
+      });
+
+      refreshCloudState();
+    })();
+  </script>
+</body>
+</html>

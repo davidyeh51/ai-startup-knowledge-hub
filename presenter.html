@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15 分鐘麥肯錫簡報播放器｜AI創業知識庫</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <style>
+    body { background: #0B1628; color: #0F172A; min-height: 100vh; display: flex; flex-direction: column; }
+    .pres-bar {
+      background: #061326;
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0 18px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .pres-bar-left, .pres-bar-right { display: flex; align-items: center; gap: 8px; }
+    .pres-title { font-size: 14px; font-weight: 700; color: #F8FAFC; }
+    .pres-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #E2E8F0;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pres-btn:hover { background: rgba(255,255,255,0.16); color: #FFFFFF; }
+    .pres-btn.active { background: #D97706; border-color: #D97706; color: #FFFFFF; }
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: rgba(29,78,216,0.28);
+      border: 1px solid rgba(147,197,253,0.35);
+      color: #BFDBFE;
+      cursor: pointer;
+    }
+    .progress-track { height: 4px; background: rgba(255,255,255,0.12); width: 100%; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #2563EB, #F59E0B); transition: width 0.25s ease; }
+
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 20px 14px;
+      gap: 14px;
+    }
+    .slide-canvas {
+      width: 100%;
+      max-width: 1120px;
+      min-height: 610px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-top: 5px solid #0B1F3A;
+    }
+    .slide-head {
+      padding: 22px 32px 14px;
+      border-bottom: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+    .slide-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .slide-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #1D4ED8;
+      text-transform: uppercase;
+    }
+    .slide-pace {
+      font-size: 11px;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .slide-action-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.32;
+      font-weight: 800;
+      color: #0B1F3A;
+    }
+    .slide-subtitle {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #475569;
+    }
+    .slide-body {
+      flex: 1;
+      padding: 18px 32px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: center;
+    }
+    .svg-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+    .svg-stage svg {
+      width: 100%;
+      max-height: 335px;
+      height: auto;
+      display: block;
+    }
+    .bullets-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .bullet-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-left: 3.5px solid #0B1F3A;
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #334155;
+    }
+    .bullet-box strong {
+      display: block;
+      color: #0B1F3A;
+      font-size: 12.5px;
+      margin-bottom: 3px;
+    }
+    .mece-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .mece-card {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-top: 4px solid #1E3A8A;
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mece-card:nth-child(2) { border-top-color: #D97706; }
+    .mece-card:nth-child(3) { border-top-color: #059669; }
+    .mece-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #1D4ED8;
+      letter-spacing: 0.5px;
+    }
+    .mece-card h4 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.38;
+      color: #0B1F3A;
+    }
+    .mece-card p {
+      margin: 0;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+    .mece-metric {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 12px;
+      font-weight: 800;
+      color: #B45309;
+    }
+    .slide-foot {
+      padding: 10px 32px;
+      background: #F8FAFC;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #64748B;
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-panel {
+      width: 100%;
+      max-width: 1120px;
+      background: #102442;
+      color: #E2E8F0;
+      border: 1px solid rgba(147,197,253,0.22);
+      border-radius: 10px;
+      padding: 16px 22px;
+      display: none;
+    }
+    .notes-panel.open { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .note-col h5 { margin: 0 0 6px; font-size: 12px; color: #FDE68A; letter-spacing: 0.4px; }
+    .note-col p { margin: 0; font-size: 12.5px; line-height: 1.6; color: #CBD5E1; }
+
+    /* Bottom Controls */
+    .controls-bar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: #CBD5E1;
+      font-size: 12px;
+    }
+
+    /* Grid Modal */
+    .grid-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .grid-thumb {
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .grid-thumb:hover, .grid-thumb.current { border-color: #1D4ED8; background: #EFF6FF; }
+    .grid-thumb strong { display: block; font-size: 11px; color: #1D4ED8; margin-bottom: 4px; }
+    .grid-thumb span { font-size: 12px; color: #0B1F3A; font-weight: 700; line-height: 1.4; display: block; }
+
+    @media (max-width: 820px) {
+      .slide-head, .slide-body, .slide-foot { padding-left: 16px; padding-right: 16px; }
+      .slide-action-title { font-size: 18px; }
+      .notes-panel.open { grid-template-columns: 1fr; }
+      .pres-bar .hide-sm { display: none; }
+    }
+    @media print {
+      body { background: #FFFFFF; }
+      .pres-bar, .progress-track, .controls-bar, .notes-panel, .modal-backdrop { display: none !important; }
+      .slide-canvas { box-shadow: none; border: 1px solid #CBD5E1; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="pres-bar">
+    <div class="pres-bar-left">
+      <a class="pres-btn" href="index.html">← 返回知識庫</a>
+      <span class="pres-title" id="deckTitleBar">《造浪者：AI創業實戰拆解》</span>
+    </div>
+    <div class="pres-bar-right">
+      <button class="timer-pill" id="btnTimer" type="button" title="點擊開始/暫停 15 分鐘倒數計時">⏱ 15:00</button>
+      <button class="pres-btn" id="btnToggleNotes" type="button">講稿 (N)</button>
+      <button class="pres-btn hide-sm" id="btnGrid" type="button">總覽 (G)</button>
+      <button class="pres-btn" id="btnBookmark" type="button">☆ 收藏本頁</button>
+      <button class="pres-btn hide-sm" id="btnSlideNote" type="button">✎ 本頁筆記</button>
+      <button class="pres-btn hide-sm" onclick="window.print()" type="button">列印/PDF</button>
+    </div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:5%;"></div></div>
+
+  <main class="stage-wrap">
+    <section class="slide-canvas" id="slideCanvas">
+      <div class="slide-head">
+        <div class="slide-meta-row">
+          <span class="slide-kicker" id="slidePart"></span>
+          <span class="slide-pace" id="slidePace"></span>
+        </div>
+        <h1 class="slide-action-title" id="slideTitle"></h1>
+        <p class="slide-subtitle" id="slideSubtitle"></p>
+      </div>
+      <div class="slide-body" id="slideBody"></div>
+      <div class="slide-foot">
+        <span id="slideSourceFoot"></span>
+        <strong id="slidePageNum">1 / 18</strong>
+      </div>
+    </section>
+
+    <!-- 3-Part Speaker Notes -->
+    <section class="notes-panel open" id="notesPanel">
+      <div class="note-col">
+        <h5>① 本頁結論（Executive Takeaway）</h5>
+        <p id="noteConclusion"></p>
+      </div>
+      <div class="note-col">
+        <h5>② 補充說明（來源事實與數據）</h5>
+        <p id="noteDetails"></p>
+      </div>
+      <div class="note-col">
+        <h5>③ 下一頁轉場（Narrative Bridge）</h5>
+        <p id="noteTransition"></p>
+      </div>
+    </section>
+
+    <!-- Navigation Controls -->
+    <div class="controls-bar">
+      <div>快捷鍵：<code>←</code> <code>→</code> 換頁 · <code>N</code> 講稿 · <code>G</code> 總覽</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-outline btn-sm" id="btnPrev" type="button">← 上一頁</button>
+        <span id="navCounter" style="font-weight:700;color:#FFFFFF;">1 / 18</span>
+        <button class="btn btn-amber btn-sm" id="btnNext" type="button">下一頁 →</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Slide Grid Modal -->
+  <div class="modal-backdrop" id="gridModal">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-head">
+        <h3>簡報總覽（點擊跳轉任一投影片）</h3>
+        <button class="modal-close" onclick="document.getElementById('gridModal').classList.remove('open')" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-list" id="gridList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide Team Note Modal -->
+  <div class="modal-backdrop" id="slideNoteModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="slideNoteHeading">本頁團隊筆記</h3>
+        <button class="modal-close" onclick="document.getElementById('slideNoteModal').classList.remove('open')" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>撰寫者</label>
+          <input class="form-control" id="snAuthor" type="text" placeholder="例如：David" />
+        </div>
+        <div class="form-group">
+          <label>針對本頁的團隊討論與行動備忘</label>
+          <textarea class="form-control" id="snContent" rows="3" placeholder="記錄本頁啟發或待辦事項…"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+          <button class="btn btn-amber btn-sm" id="btnSaveSlideNote" type="button">儲存筆記</button>
+        </div>
+        <div id="snList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="data/supabase-config.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="decks/wave-maker/svgs.js"></script>
+  <script src="decks/wave-maker/deck.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const bookId = params.get('book') || 'wave-maker';
+      const deck = (window.AI_STARTUP_DECKS && window.AI_STARTUP_DECKS[bookId]) || window.AI_STARTUP_DECKS['wave-maker'];
+      const svgs = window.WAVE_MAKER_SVGS || {};
+      const slides = deck.slides || [];
+
+      let idx = 0;
+      const hashMatch = window.location.hash.match(/slide-(\d+)/);
+      if (hashMatch) {
+        const target = parseInt(hashMatch[1], 10) - 1;
+        if (target >= 0 && target < slides.length) idx = target;
+      }
+
+      document.getElementById('deckTitleBar').textContent = `${deck.title}｜${deck.durationMinutes} 分鐘麥肯錫簡報`;
+      document.title = `${deck.title}｜15 分鐘麥肯錫簡報`;
+
+      const notesPanel = document.getElementById('notesPanel');
+      const btnToggleNotes = document.getElementById('btnToggleNotes');
+      btnToggleNotes.classList.add('active');
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      async function updateBookmarkBtn() {
+        const bmRes = await window.KBCloud.listBookmarks(deck.id);
+        const s = slides[idx];
+        const isBm = bmRes.items.some((b) => Number(b.slide_number) === Number(s.num));
+        const btn = document.getElementById('btnBookmark');
+        btn.textContent = isBm ? '★ 已收藏' : '☆ 收藏本頁';
+        btn.classList.toggle('active', isBm);
+      }
+
+      function renderSlide() {
+        const s = slides[idx];
+        window.history.replaceState(null, '', `#slide-${s.num}`);
+        document.getElementById('slidePart').textContent = s.part;
+        document.getElementById('slidePace').textContent = `建議停留約 ${s.durationSec || 50} 秒`;
+        document.getElementById('slideTitle').textContent = s.actionTitle;
+        document.getElementById('slideSubtitle').textContent = s.subtitle || '';
+        document.getElementById('slideSourceFoot').textContent = `${deck.title} · ${deck.cutoffDate}`;
+        document.getElementById('slidePageNum').textContent = `P.${s.num} / ${slides.length}`;
+        document.getElementById('navCounter').textContent = `${s.num} / ${slides.length}`;
+        document.getElementById('progressFill').style.width = `${((idx + 1) / slides.length) * 100}%`;
+
+        let bodyHtml = '';
+        if (s.svgKey && svgs[s.svgKey]) {
+          bodyHtml += `<div class="svg-stage">${svgs[s.svgKey]}</div>`;
+        }
+        if (s.cards && s.cards.length) {
+          bodyHtml += `<div class="mece-cards">${s.cards
+            .map(
+              (c) => `
+            <div class="mece-card">
+              <div class="mece-tag">${escapeHtml(c.tag)}</div>
+              <h4>${escapeHtml(c.title)}</h4>
+              <p>${escapeHtml(c.body)}</p>
+              ${c.metric ? `<div class="mece-metric">▸ ${escapeHtml(c.metric)}</div>` : ''}
+            </div>`
+            )
+            .join('')}</div>`;
+        }
+        if (s.bullets && s.bullets.length) {
+          bodyHtml += `<div class="bullets-strip">${s.bullets
+            .map((b) => `<div class="bullet-box"><strong>${escapeHtml(b.label)}</strong>${escapeHtml(b.text)}</div>`)
+            .join('')}</div>`;
+        }
+        document.getElementById('slideBody').innerHTML = bodyHtml;
+
+        document.getElementById('noteConclusion').textContent = s.notes?.conclusion || '';
+        document.getElementById('noteDetails').textContent = s.notes?.details || '';
+        document.getElementById('noteTransition').textContent = s.notes?.transition || '';
+
+        document.getElementById('btnPrev').disabled = idx === 0;
+        document.getElementById('btnNext').disabled = idx === slides.length - 1;
+        updateBookmarkBtn();
+      }
+
+      function go(delta) {
+        const next = idx + delta;
+        if (next >= 0 && next < slides.length) {
+          idx = next;
+          renderSlide();
+        }
+      }
+
+      document.getElementById('btnPrev').addEventListener('click', () => go(-1));
+      document.getElementById('btnNext').addEventListener('click', () => go(1));
+      btnToggleNotes.addEventListener('click', () => {
+        notesPanel.classList.toggle('open');
+        btnToggleNotes.classList.toggle('active', notesPanel.classList.contains('open'));
+      });
+
+      // Slide Grid
+      function openGrid() {
+        const list = document.getElementById('gridList');
+        list.innerHTML = slides
+          .map(
+            (s, i) => `
+          <button class="grid-thumb ${i === idx ? 'current' : ''}" data-go="${i}" type="button">
+            <strong>P.${s.num} · ${escapeHtml(s.part)}</strong>
+            <span>${escapeHtml(s.actionTitle)}</span>
+          </button>`
+          )
+          .join('');
+        list.querySelectorAll('[data-go]').forEach((b) => {
+          b.addEventListener('click', () => {
+            idx = parseInt(b.dataset.go, 10);
+            renderSlide();
+            document.getElementById('gridModal').classList.remove('open');
+          });
+        });
+        document.getElementById('gridModal').classList.add('open');
+      }
+      document.getElementById('btnGrid').addEventListener('click', openGrid);
+
+      // Bookmark
+      document.getElementById('btnBookmark').addEventListener('click', async () => {
+        const s = slides[idx];
+        await window.KBCloud.toggleBookmark({ bookId: deck.id, slideNumber: s.num, title: s.actionTitle });
+        updateBookmarkBtn();
+      });
+
+      // Slide Notes
+      async function renderSlideNotes() {
+        const s = slides[idx];
+        document.getElementById('slideNoteHeading').textContent = `P.${s.num} 團隊筆記`;
+        const res = await window.KBCloud.listNotes(deck.id, s.num);
+        const list = document.getElementById('snList');
+        if (!res.items.length) {
+          list.innerHTML = `<div style="font-size:12.5px;color:#64748B;">本頁尚無團隊筆記。</div>`;
+          return;
+        }
+        list.innerHTML = res.items
+          .map(
+            (n) => `
+          <div style="border:1px solid #E2E8F0;border-radius:8px;padding:10px;background:#F8FAFC;">
+            <div style="font-size:11px;color:#64748B;margin-bottom:4px;"><strong>${escapeHtml(n.author_name || '團隊成員')}</strong></div>
+            <div style="font-size:13px;color:#0F172A;white-space:pre-wrap;">${escapeHtml(n.content)}</div>
+          </div>`
+          )
+          .join('');
+      }
+      document.getElementById('btnSlideNote').addEventListener('click', () => {
+        document.getElementById('slideNoteModal').classList.add('open');
+        renderSlideNotes();
+      });
+      document.getElementById('btnSaveSlideNote').addEventListener('click', async () => {
+        const c = document.getElementById('snContent');
+        if (!c.value.trim()) return;
+        await window.KBCloud.addNote({
+          bookId: deck.id,
+          slideNumber: slides[idx].num,
+          authorName: document.getElementById('snAuthor').value.trim() || '團隊成員',
+          content: c.value.trim()
+        });
+        c.value = '';
+        renderSlideNotes();
+      });
+
+      // 15-Minute Pacing Timer
+      let secondsLeft = (deck.durationMinutes || 15) * 60;
+      let timerId = null;
+      const btnTimer = document.getElementById('btnTimer');
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+      btnTimer.addEventListener('click', () => {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+          btnTimer.textContent = '⏸ ' + formatTime(secondsLeft);
+        } else {
+          timerId = setInterval(() => {
+            if (secondsLeft > 0) secondsLeft--;
+            btnTimer.textContent = '⏱ ' + formatTime(secondsLeft);
+          }, 1000);
+          btnTimer.textContent = '⏱ ' + formatTime(secondsLeft);
+        }
+      });
+
+      // Keyboard navigation
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+        if (e.key.toLowerCase() === 'n') btnToggleNotes.click();
+        if (e.key.toLowerCase() === 'g') openGrid();
+        if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+      });
+
+      renderSlide();
+    })();
+  </script>
+</body>
+</html>
