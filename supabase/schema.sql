@@ -72,7 +72,7 @@ CREATE POLICY "ai_startup_bookmarks_own" ON public.ai_startup_bookmarks
 INSERT INTO public.ai_startup_decks (id, unit_code, title, author, category, status, slide_count, svg_count, duration_minutes)
 VALUES
   ('wave-maker', 'BOOK 01', '《造浪者：AI創業實戰拆解》', '梁桂 著', 'AI創業決策與實戰復盤', 'published', 18, 10, 15),
-  ('ai-one-person-company', 'BOOK 02', '《用AI玩轉一人公司》', '張然冉 著', '一人公司與AI槓桿營運', 'planned', 0, 0, 15)
+  ('ai-one-person-company', 'BOOK 02', '《用AI玩轉一人公司》', '張然冉 著', '一人公司與AI槓桿營運', 'published', 18, 10, 15)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   status = EXCLUDED.status,

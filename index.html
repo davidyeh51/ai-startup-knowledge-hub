@@ -59,11 +59,11 @@
             <span>熱門檢索：</span>
             <button class="hot-tag" data-q="Cursor" type="button">Cursor</button>
             <button class="hot-tag" data-q="DeepSeek" type="button">DeepSeek</button>
-            <button class="hot-tag" data-q="Humane" type="button">Humane</button>
+            <button class="hot-tag" data-q="七天" type="button">七天 MVP</button>
+            <button class="hot-tag" data-q="一魚多吃" type="button">一魚多吃</button>
             <button class="hot-tag" data-q="Agent" type="button">Agent 安檢</button>
-            <button class="hot-tag" data-q="三錨定價" type="button">三錨定價</button>
+            <button class="hot-tag" data-q="產品階梯" type="button">產品階梯</button>
             <button class="hot-tag" data-q="護城河" type="button">護城河</button>
-            <button class="hot-tag" data-q="規模化" type="button">規模化五關</button>
           </div>
         </div>
       </div>
@@ -130,16 +130,20 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <div class="section-kicker">INTERACTIVE DECISION COMPASS · BOOK 01</div>
-          <h2 class="section-title">《造浪者》實戰羅盤速查庫</h2>
-          <p class="section-sub">隨時針對當前專案階段查閱 23 個決策工具、27 個創業陷阱與 20 章 31 家 AI 企業實戰案例，點擊即可直達對應簡報頁。</p>
+          <div class="section-kicker">INTERACTIVE DECISION COMPASS · MULTI-BOOK</div>
+          <h2 class="section-title" id="compassHeading">《造浪者》實戰羅盤速查庫</h2>
+          <p class="section-sub" id="compassSub">切換書籍檢視各書萃取之決策工具、避坑陷阱與實戰案例，點擊卡片即可直達對應簡報頁。</p>
+        </div>
+        <div class="filter-chips" id="compassBookSwitcher" style="margin-bottom:0;">
+          <button class="chip active" data-book="wave-maker" type="button">BOOK 01《造浪者》</button>
+          <button class="chip" data-book="ai-one-person-company" type="button">BOOK 02《用AI玩轉一人公司》</button>
         </div>
       </div>
 
       <div class="tabs" id="compassTabs">
-        <button class="tab-btn active" data-tab="tools" type="button">決策工具卡（23）</button>
-        <button class="tab-btn" data-tab="traps" type="button">陷阱警訊卡（27）</button>
-        <button class="tab-btn" data-tab="cases" type="button">AI 企業案例矩陣（20章 / 31家）</button>
+        <button class="tab-btn active" data-tab="tools" id="tabTools" type="button">決策工具卡（23）</button>
+        <button class="tab-btn" data-tab="traps" id="tabTraps" type="button">陷阱警訊卡（27）</button>
+        <button class="tab-btn" data-tab="cases" id="tabCases" type="button">實戰案例矩陣（20）</button>
       </div>
 
       <div class="filter-chips" id="compassSubFilters"></div>
@@ -233,7 +237,7 @@
           <li><strong>載入搜尋與推送</strong>：在 <code>index.html</code> 引入新書的 <code>deck.js</code>，執行 <code>git push</code> 即自動更新 GitHub Pages，並即時納入跨書關鍵字檢索與 Supabase 筆記！</li>
         </ol>
         <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:12px;margin-top:12px;color:#1E3A8A;">
-          <strong>已預留下一本書槽位：</strong> <code>BOOK 02 《用AI玩轉一人公司》（張然冉 著）</code>，隨時可依相同麥肯錫 15 分鐘規格上架。
+          <strong>目前已上架雙書體系：</strong> <code>BOOK 01《造浪者：AI創業實戰拆解》</code> 與 <code>BOOK 02《用AI玩轉一人公司》</code>，已預留 <code>BOOK 03+</code> 無限擴充槽位。
         </div>
       </div>
     </div>
@@ -245,6 +249,8 @@
   <script src="data/catalog.js"></script>
   <script src="decks/wave-maker/svgs.js"></script>
   <script src="decks/wave-maker/deck.js"></script>
+  <script src="decks/ai-one-person-company/svgs.js"></script>
+  <script src="decks/ai-one-person-company/deck.js"></script>
   <script>
     (function () {
       const catalog = window.AI_STARTUP_CATALOG || [];
@@ -465,39 +471,47 @@
         }
       });
 
-      // 4. Interactive Compass Explorer
-      const wm = decks['wave-maker'];
+      // 4. Interactive Compass Explorer (Multi-book)
+      let currentBookId = 'wave-maker';
       let currentTab = 'tools';
       let currentSubFilter = '全部';
       const compassSubFilters = document.getElementById('compassSubFilters');
       const compassGrid = document.getElementById('compassGrid');
 
       function renderCompass() {
+        const activeDeck = decks[currentBookId] || decks['wave-maker'];
+        document.getElementById('compassHeading').textContent = `${activeDeck.title} 實戰羅盤速查庫`;
+        document.getElementById('tabTools').textContent = `決策與實戰工具卡（${(activeDeck.tools || []).length}）`;
+        document.getElementById('tabTraps').textContent = `陷阱與避坑卡（${(activeDeck.traps || []).length}）`;
+        document.getElementById('tabCases').textContent = `實戰案例矩陣（${(activeDeck.cases || []).length}）`;
+
         let filters = ['全部'];
         let items = [];
         if (currentTab === 'tools') {
-          filters = ['全部', '判斷', '驗證', '增長', '防禦', '決斷'];
-          items = wm.tools.filter((t) => currentSubFilter === '全部' || t.stage.includes(currentSubFilter));
+          const stages = Array.from(new Set((activeDeck.tools || []).map((t) => t.stage.split('→')[0].split('+')[0])));
+          filters = ['全部', ...stages];
+          items = (activeDeck.tools || []).filter((t) => currentSubFilter === '全部' || t.stage.includes(currentSubFilter));
           compassGrid.innerHTML = items
             .map(
               (t) => `
             <div class="item-card">
               <div class="item-card-top">
                 <span class="code-badge tool">${t.code}</span>
-                <span class="stage-badge">${t.stage}階段</span>
+                <span class="stage-badge">${t.stage}</span>
               </div>
               <h4>${t.name}</h4>
               <p>${t.desc}</p>
               <div class="item-card-foot">
                 <span style="color:#065F46;font-weight:600;">${t.keyMetric}</span>
-                <a style="color:#1D4ED8;font-weight:700;white-space:nowrap;" href="presenter.html?book=wave-maker#slide-${t.slideRef}">簡報 P.${t.slideRef} →</a>
+                <a style="color:#1D4ED8;font-weight:700;white-space:nowrap;" href="presenter.html?book=${encodeURIComponent(activeDeck.id)}#slide-${t.slideRef}">簡報 P.${t.slideRef} →</a>
               </div>
             </div>`
             )
             .join('');
         } else if (currentTab === 'traps') {
-          filters = ['全部', '方向陷阱', '增長商業化', '存續陷阱', '致命'];
-          items = wm.traps.filter(
+          const zones = Array.from(new Set((activeDeck.traps || []).map((tr) => tr.zone.split(' ')[0])));
+          filters = ['全部', ...zones, '致命'];
+          items = (activeDeck.traps || []).filter(
             (tr) => currentSubFilter === '全部' || tr.zone.includes(currentSubFilter) || tr.severity === currentSubFilter
           );
           compassGrid.innerHTML = items
@@ -512,14 +526,15 @@
               <p>${tr.desc}</p>
               <div class="item-card-foot">
                 <span style="color:#B91C1C;font-weight:600;">紅旗：${tr.signal}</span>
-                <a style="color:#1D4ED8;font-weight:700;white-space:nowrap;" href="presenter.html?book=wave-maker#slide-${tr.slideRef}">P.${tr.slideRef} →</a>
+                <a style="color:#1D4ED8;font-weight:700;white-space:nowrap;" href="presenter.html?book=${encodeURIComponent(activeDeck.id)}#slide-${tr.slideRef}">P.${tr.slideRef} →</a>
               </div>
             </div>`
             )
             .join('');
         } else {
-          filters = ['全部', '第一部分', '第二部分', '第三部分', '第四部分', '第五部分'];
-          items = wm.cases.filter((c) => currentSubFilter === '全部' || c.part.includes(currentSubFilter));
+          const parts = Array.from(new Set((activeDeck.cases || []).map((c) => c.part.split(' ')[0])));
+          filters = ['全部', ...parts];
+          items = (activeDeck.cases || []).filter((c) => currentSubFilter === '全部' || c.part.includes(currentSubFilter));
           compassGrid.innerHTML = items
             .map(
               (c) => `
@@ -532,7 +547,7 @@
               <p>${c.highlight}</p>
               <div class="item-card-foot">
                 <span>工具 ${c.tools.join('/')} · 陷阱 ${c.traps.join('/')}</span>
-                <a style="color:#1D4ED8;font-weight:700;white-space:nowrap;" href="presenter.html?book=wave-maker#slide-${c.slideRef}">P.${c.slideRef} →</a>
+                <a style="color:#1D4ED8;font-weight:700;white-space:nowrap;" href="presenter.html?book=${encodeURIComponent(activeDeck.id)}#slide-${c.slideRef}">P.${c.slideRef} →</a>
               </div>
             </div>`
             )
@@ -548,6 +563,16 @@
           });
         });
       }
+
+      document.querySelectorAll('#compassBookSwitcher .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#compassBookSwitcher .chip').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentBookId = btn.dataset.book;
+          currentSubFilter = '全部';
+          renderCompass();
+        });
+      });
 
       document.querySelectorAll('#compassTabs .tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {

@@ -362,12 +362,17 @@
   <script src="data/catalog.js"></script>
   <script src="decks/wave-maker/svgs.js"></script>
   <script src="decks/wave-maker/deck.js"></script>
+  <script src="decks/ai-one-person-company/svgs.js"></script>
+  <script src="decks/ai-one-person-company/deck.js"></script>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
       const bookId = params.get('book') || 'wave-maker';
       const deck = (window.AI_STARTUP_DECKS && window.AI_STARTUP_DECKS[bookId]) || window.AI_STARTUP_DECKS['wave-maker'];
-      const svgs = window.WAVE_MAKER_SVGS || {};
+      const svgs =
+        (window.AI_STARTUP_SVGS && window.AI_STARTUP_SVGS[deck.id]) ||
+        (deck.id === 'wave-maker' ? window.WAVE_MAKER_SVGS : {}) ||
+        {};
       const slides = deck.slides || [];
 
       let idx = 0;
